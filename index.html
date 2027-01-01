@@ -34,6 +34,7 @@ button:active,.btn:active{transform:scale(.97)}
 :focus-visible{outline:3px solid currentColor;outline-offset:4px}
 .solid:focus-visible{outline-color:#43152b}
 .small{font-weight:400;font-size:1.05rem;min-height:44px;padding:10px 18px 6px;text-decoration:underline;text-underline-offset:5px}
+.foot.pair{flex-direction:row;justify-content:center}.foot.pair>*{flex:1;width:auto;max-width:190px;padding-inline:12px}
 [hidden]{display:none!important}
 @media (max-height:640px){.words{top:16px}h1{font-size:1.8rem}p{font-size:1.05rem;margin-top:6px}
   button,.btn{min-height:44px;padding:9px 18px 6px;font-size:1.1rem}.foot{bottom:10px;gap:6px}}
@@ -296,8 +297,8 @@ function frame(now){
 function say(b){$("h").textContent=b.h;$("p").textContent=b.p;$("p").hidden=!b.p;const w=$("words");w.classList.remove("in");void w.offsetWidth;w.classList.add("in");
   document.querySelector("meta[name=theme-color]").content=b.sky}
 function ui(){const ask=step===LAST&&(!mode||mode==="deal"),deal=mode==="deal";$("next").hidden=step===LAST;$("next").textContent=step?"Tap":"Tap anywhere";
-  $("yes").hidden=$("no").hidden=!ask;$("yes").textContent=deal?"Theek hai, haan":"Haan, chalo";$("no").textContent=deal?"Haan":"Abhi nahi";
-  $("wa").hidden=mode!=="yes";$("again").hidden=mode!=="yes"&&mode!=="no";document.body.style.cursor=step===LAST?"default":"pointer"}
+  $("yes").hidden=$("no").hidden=!ask;$("yes").textContent=deal?"Theek hai":"Haan, chalo";$("no").textContent=deal?"Haan haan":"Abhi nahi";
+  document.querySelector(".foot").classList.toggle("pair",deal);$("wa").hidden=mode!=="yes";$("again").hidden=mode!=="yes"&&mode!=="no";document.body.style.cursor=step===LAST?"default":"pointer"}
 function go(x,y){const now=performance.now();if(step>=LAST||now-lastTap<420)return;lastTap=now;step++;t0=now;
   // keep stars in the strip between the words and the rooftops
   if(Math.abs(x-.5-.3*span()/W)<.14&&y<.48)x-=.2; // not behind the moon
