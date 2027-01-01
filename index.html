@@ -296,7 +296,7 @@ function frame(now){
 function say(b){$("h").textContent=b.h;$("p").textContent=b.p;$("p").hidden=!b.p;const w=$("words");w.classList.remove("in");void w.offsetWidth;w.classList.add("in");
   document.querySelector("meta[name=theme-color]").content=b.sky}
 function ui(){const ask=step===LAST&&(!mode||mode==="deal"),deal=mode==="deal";$("next").hidden=step===LAST;$("next").textContent=step?"Tap":"Tap anywhere";
-  $("yes").hidden=$("no").hidden=!ask;$("yes").textContent=deal?"Theek hai, haan":"Haan, chalo";$("no").textContent=deal?"Sach mein, abhi nahi":"Abhi nahi";
+  $("yes").hidden=$("no").hidden=!ask;$("yes").textContent=deal?"Theek hai, haan":"Haan, chalo";$("no").textContent=deal?"Haan":"Abhi nahi";
   $("wa").hidden=mode!=="yes";$("again").hidden=mode!=="yes"&&mode!=="no";document.body.style.cursor=step===LAST?"default":"pointer"}
 function go(x,y){const now=performance.now();if(step>=LAST||now-lastTap<420)return;lastTap=now;step++;t0=now;
   // keep stars in the strip between the words and the rooftops
@@ -309,7 +309,8 @@ $("next").addEventListener("click",e=>{if(e.detail===0)go(Math.random(),.45)}); 
 $("yes").onclick=()=>{mode="yes";t0=performance.now();say(YES);ui();
   const col=["#fff4dc","#b93a45","#762b8a","#20307f","#b2541a"];
   if(!still){const src=stars.length?stars:[{x:.5,y:.3}];for(let i=0;i<110;i++){const s=src[i%src.length];bits.push({x:s.x*W,y:s.y*H,vx:(Math.random()-.5)*260,vy:-Math.random()*260,a:Math.random()*6,va:(Math.random()-.5)*14,c:col[i%5],g:(4+Math.random()*16)*u})}}};
-$("no").onclick=()=>{if(mode&&performance.now()-t0<700)return;const first=!mode;mode=first?"deal":"no";t0=performance.now();say(first?DEAL:NO);ui()};
+// first tap: hostage scene. There, both buttons are a yes (ignoring an accidental double tap)
+$("no").onclick=()=>{if(mode==="deal"){if(performance.now()-t0>700)$("yes").onclick();return}mode="deal";t0=performance.now();say(DEAL);ui()};
 $("again").onclick=()=>{mode="";step=0;stars.length=bits.length=0;lastTap=performance.now();say(BEATS[0]);ui()};
 $("wa").href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(YES_MESSAGE);
 {const q=goal();him.x=q[0];her.x=q[1]}
