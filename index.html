@@ -121,22 +121,25 @@ const span=()=>Math.min(W,760);
 // where each of them stands, [him, her, hisPose, herPose, herDirection], x as offset from centre
 // the ending, on a loop: full Puneri visarjan dance (finger pump, nagin, gamcha), then he jumps too much, knocks her over, panics, she shoves him back,
 // and then he takes her hand and spins her overhead like a hanky
-function party(){const T=still?0:(last-t0)/1000%13.3,c=T-2.2,d="bhangra",arc=(a,b)=>c>a&&c<b?Math.sin((c-a)/(b-a)*Math.PI):0,
-    o={c,x:-50,X:50,p:d,P:d,up:9,cone:100*Math.max(arc(2.2,3.4),arc(4.3,5.5),arc(6.4,7.2),arc(10.3,11.1)),cx:0,mad:c>3.9&&c<5.1,down:""};
-  if(still)return o;
-  if(T<1.3)return{...o,p:"pump",up:10+T*10};
-  if(T<2.6)return{...o,p:"nagin",x:-52+Math.sin(T*7)*9,up:0};
-  if(c<2.4)return{...o,p:"gamcha",up:14+Math.max(0,c-.6)*20};
-  if(c<2.8)return{...o,x:14,p:"flying",up:12,X:c>2.58?76:50,P:c>2.58?"bum":d};
-  if(c<4)return{...o,x:c<2.95?14:-46,p:"panic",up:0,X:76,P:"bum",down:"her"};
-  if(c<4.5)return{...o,p:"panic",up:0,X:66,P:"stand"};
-  if(c<4.95)return{...o,x:c>4.72?-76:-50,p:c>4.72?"bum":"panic",up:0,X:-14,P:"shove"};
-  if(c<6.1)return{...o,x:-76,p:"bum",up:0,P:c<5.5?"stand":d,down:"him"};
-  if(c<6.6)return{...o,p:"stand",up:0,P:"stand"};
-  if(c<7.2)return{...o,x:0,p:"hold",up:0,X:33,P:"hold",cx:-78};
-  if(c<9.8)return{...o,x:0,p:"whirl",up:5,X:12,P:"hanky",cx:-78,spin:c-7.2};
-  if(c<10.4)return{...o,x:-10,p:"cheer",up:0,X:42,P:"stand",cx:-78,down:"her"};
-  return o}
+function party(){const c=still?0:(last-t0)/1000%12,arc=(a,b)=>c>a&&c<b?Math.sin((c-a)/(b-a)*Math.PI):0,
+    both=(p,up,sway=0)=>({...o,p,P:p,up,x:-52+sway,X:52-sway}),
+    o={c,x:-50,X:50,p:"pump",P:"pump",up:14,cone:100*Math.max(arc(2.2,3.2),arc(3.6,4.7),arc(5.2,5.9),arc(8.9,9.7)),cx:0,mad:c>3.4&&c<4.5,down:""};
+  if(still)return{...o,p:"bhangra",P:"bhangra"};
+  if(c<.8)return both("pump",18);
+  if(c<1.6)return both("nagin",0,Math.sin(c*7)*9);
+  if(c<2.4)return both("gamcha",20+(c-1.6)*30);
+  if(c<2.8)return{...o,x:14,p:"flying",up:12,X:c>2.58?76:50,P:c>2.58?"bum":"gamcha"};
+  if(c<3.5)return{...o,x:c<2.95?14:-46,p:"panic",up:0,X:76,P:"bum",down:"her"};
+  if(c<3.9)return{...o,p:"panic",up:0,X:60,P:"stand"};
+  if(c<4.35)return{...o,x:c>4.12?-76:-50,p:c>4.12?"bum":"panic",up:0,X:-14,P:"shove"};
+  if(c<5.05)return{...o,x:-76,p:"bum",up:14,P:c<4.6?"stand":"pump",down:"him"};
+  if(c<5.3)return{...o,p:"stand",up:0,P:"stand"};
+  if(c<5.9)return{...o,x:0,p:"hold",up:0,X:33,P:"hold",cx:-78};
+  if(c<8.5)return{...o,x:0,p:"whirl",up:5,X:12,P:"hanky",cx:-78,spin:c-5.9};
+  if(c<9)return{...o,x:-10,p:"cheer",up:0,X:42,P:"stand",cx:-78,down:"her"};
+  if(c<10.2)return both("gamcha",26);
+  if(c<11.2)return both("nagin",0,Math.sin(c*7)*9);
+  return both("pump",18)}
 function goal(){
   const s=span(),far=s*.335;
   if(mode==="yes"){const q=party();return[q.x*u,q.X*u,q.p,q.P,-1]}
@@ -241,9 +244,9 @@ function thought(h,now){const e=still?1:1-Math.pow(1-Math.min(1,Math.max(0,now-t
   g.fillStyle=c;for(const d of[-4,0]){g.beginPath();g.arc(Y+d*u,b-34*u,.9*u,0,7);g.fill()}
   g.restore()}
 // pink powder flying off every stomp
-function gulal(now){for(let i=0;i<9;i++){const k0=now/900+i/9,k=k0%1,n=Math.floor(k0)*9+i,x=W/2+him.x+(rnd(n)-.5)*(50+k*60)*u,y=G-(4+k*(30+rnd(n+5)*70))*u;
+function gulal(now){for(let i=0;i<14;i++){const k0=now/900+i/14,k=k0%1,n=Math.floor(k0)*14+i,x=W/2+(i%2&&spunAt&&!(party().spin>=0)?her:him).x+(rnd(n)-.5)*(50+k*60)*u,y=G-(4+k*(30+rnd(n+5)*70))*u;
   g.globalAlpha=gul*.5*(1-k);blob(x,y,(5+k*13)*u,i%3?"#d9306e":"#b93a45")}g.globalAlpha=1}
-function gamcha(h,now){const a=now/85,p=[h];for(let i=1;i<6;i++)p.push([h[0]+Math.cos(a-i*.42)*i*7.6*u,h[1]-7*u+Math.sin(a-i*.42)*i*3*u]);line(p,7.5*u,"#b93a45");line(p,1.8*u,"#fff4dc")}
+function gamcha(h,now,c){const a=now/85,p=[h];for(let i=1;i<6;i++)p.push([h[0]+Math.cos(a-i*.42)*i*7.6*u,h[1]-7*u+Math.sin(a-i*.42)*i*3*u]);line(p,7.5*u,c);line(p,1.8*u,"#fff4dc")}
 function dazed(h,now){for(let i=0;i<3;i++){const a=(still?0:now/420)+i*2.1,X=h[0]+Math.cos(a)*16*u,Y=h[1]-15*u+Math.sin(a)*4*u,c=mode==="yes"?"#b93a45":"#ffe08a";line([[X-3*u,Y],[X+3*u,Y]],2.2*u,c);line([[X,Y-3*u],[X,Y+3*u]],2.2*u,c)}}
 function zzz(h,now){for(let i=0;i<3;i++){const k=still?(i+1)/4:(now/2600+i/3)%1,x=h[0]-(4+k*16)*u,y=h[1]-(17+k*40)*u,q=(3+k*4)*u;g.globalAlpha=Math.sin(k*Math.PI);
   line([[x-q,y-q],[x+q,y-q]],2.4*u);line([[x+q,y-q],[x-q,y+q]],2.4*u);line([[x-q,y+q],[x+q,y+q]],2.4*u);g.globalAlpha=1}}
@@ -306,7 +309,7 @@ function frame(now){
       const q=now/175+f.her*Math.PI,z=Math.sin(q),up=Math.max(0,z),dn=Math.max(0,-z),pump=Math.sin(q*2)*17;
       tg.a=[122+pump,176-pump];tg.b=[-122-pump,-176+pump];tg.lean=z*9;
       tg.l=[12+up*62,4-up*34];tg.m=[-12-dn*40,-5-dn*62];}
-    const q=now/150,z=Math.sin(q);
+    const q=now/150+f.her*Math.PI,z=Math.sin(q);
     if(name==="pump"&&!still){ // one finger to the sky, other hand on the waist, swap every few beats
       const swap=Math.sin(q/4)>0,up=[122+z*12,160-z*10],w=[62,-42];
       tg.a=swap?up:w;tg.b=(swap?w:up).map(v=>-v);tg.lean=Math.sin(q/2)*17;tg.l=[14+Math.max(0,z)*58,2-Math.max(0,z)*36];tg.m=[-14-Math.max(0,-z)*58,-2+Math.max(0,-z)*36]}
@@ -321,7 +324,7 @@ function frame(now){
   const fun=mode==="yes"?party():null,beat=fun&&!still?Math.abs(Math.sin(now/175)):0;
   drop+=((mode==="yes"?52:0)-drop)*ease(8); // the cone comes down to dance too
   const leap=f=>running&&!still?Math.max(0,Math.sin(f.ph*.5+f.her*1.4))*15:
-    !fun||still?0:f.her?(fun.P==="bhangra"?beat*9:0):fun.p==="flying"?fun.up:beat*fun.up;
+    !fun||still?0:f.her?(["pump","gamcha"].includes(fun.P)?Math.abs(Math.cos(now/175))*Math.min(fun.up,26):0):fun.p==="flying"?fun.up:fun.p==="bum"?0:beat*fun.up;
   // moon and cone
   coneA+=((mode!=="no"&&(step===LAST||K()==="cone"&&settled)?1:0)-coneA)*ease(7);if(mode==="no")coneA=Math.max(0,coneA);
   const was=mk;if(step===LAST&&mode!=="no"){if(settled||still||mode==="deal")mk=Math.min(1,mk+(still?1:dt/.85))}else mk=Math.max(0,mk-(still?1:dt/.9));
@@ -352,7 +355,8 @@ function frame(now){
     if(k==="fall"&&settled)dazed(A.head,now);
   }
   if(mode==="no"){if(coneA>.01)drawCone(coneA,0)}else treat(fun?Math.max(beat*9,fun.cone):0);
-  if(fun&&fun.p==="gamcha")gamcha(A.hands[0],now);
+  if(fun&&fun.p==="gamcha")gamcha(A.hands[0],now,"#b93a45");
+  if(fun&&fun.P==="gamcha"&&B)gamcha(B.hands[0],-now,"#20307f");
   if(fun&&fun.down)dazed((fun.down==="her"?B:A).head,now);
   if(mode==="deal")knife(A.hands[0],now);
   for(const s of bits){s.vy+=420*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.a+=s.va*dt;if(s.y>G+s.g){s.y=G+s.g;s.vy=s.vx=s.va=0}
