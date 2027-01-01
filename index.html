@@ -107,6 +107,8 @@ const P={
  pump:{h:36,lean:0,a:[150,178],b:[-62,40],l:[20,0],m:[-20,-10],mouth:3},
  nagin:{h:30,lean:0,a:[152,-166],b:[-152,166],l:[52,-12],m:[-52,12],mouth:2},
  gamcha:{h:38,lean:0,a:[166,178],b:[-110,-150],l:[20,0],m:[-20,-10],mouth:3},
+ whirl:{h:37,lean:0,a:[166,180],b:[-62,40],l:[20,0],m:[-20,-10],mouth:3},
+ hanky:{h:39,lean:84,a:[98,98],b:[92,97],l:[-86,-100],m:[-80,-88],mouth:3},
  flying:{h:39,lean:30,a:[146,160],b:[-118,-150],l:[44,14],m:[-40,-66],mouth:3},
  bum:{h:8,lean:-24,a:[34,58],b:[-52,-30],l:[104,84],m:[92,76],mouth:2},
  shove:{h:36,lean:20,a:[84,92],b:[74,88],l:[34,8],m:[-34,-24],mouth:0},
@@ -117,19 +119,24 @@ const clone=p=>JSON.parse(JSON.stringify(p));
 const him={x:0,dir:1,p:clone(P.sit),her:0}, her={x:0,dir:-1,p:clone(P.stand),her:1};
 const span=()=>Math.min(W,760);
 // where each of them stands, [him, her, hisPose, herPose, herDirection], x as offset from centre
-// the ending, on a loop: full Puneri visarjan dance (finger pump, nagin, gamcha), then he jumps too much, knocks her over, panics, and she shoves him back
-function party(){const T=still?0:(last-t0)/1000%9.6,c=T-2.8,d="bhangra",arc=(a,b)=>c>a&&c<b?Math.sin((c-a)/(b-a)*Math.PI):0,
-    o={c,x:-50,X:50,p:d,P:d,up:9,cone:100*Math.max(arc(2.2,3.4),arc(4.3,5.5)),mad:c>3.9&&c<5.1,down:""};
+// the ending, on a loop: full Puneri visarjan dance (finger pump, nagin, gamcha), then he jumps too much, knocks her over, panics, she shoves him back,
+// and then he takes her hand and spins her overhead like a hanky
+function party(){const T=still?0:(last-t0)/1000%13.3,c=T-2.2,d="bhangra",arc=(a,b)=>c>a&&c<b?Math.sin((c-a)/(b-a)*Math.PI):0,
+    o={c,x:-50,X:50,p:d,P:d,up:9,cone:100*Math.max(arc(2.2,3.4),arc(4.3,5.5),arc(6.4,7.2),arc(10.3,11.1)),cx:0,mad:c>3.9&&c<5.1,down:""};
   if(still)return o;
-  if(T<1.7)return{...o,p:"pump",up:10+T*8};
-  if(T<3.4)return{...o,p:"nagin",x:-52+Math.sin(T*7)*9,up:0};
+  if(T<1.3)return{...o,p:"pump",up:10+T*10};
+  if(T<2.6)return{...o,p:"nagin",x:-52+Math.sin(T*7)*9,up:0};
   if(c<2.4)return{...o,p:"gamcha",up:14+Math.max(0,c-.6)*20};
   if(c<2.8)return{...o,x:14,p:"flying",up:12,X:c>2.58?76:50,P:c>2.58?"bum":d};
   if(c<4)return{...o,x:c<2.95?14:-46,p:"panic",up:0,X:76,P:"bum",down:"her"};
   if(c<4.5)return{...o,p:"panic",up:0,X:66,P:"stand"};
   if(c<4.95)return{...o,x:c>4.72?-76:-50,p:c>4.72?"bum":"panic",up:0,X:-14,P:"shove"};
   if(c<6.1)return{...o,x:-76,p:"bum",up:0,P:c<5.5?"stand":d,down:"him"};
-  return{...o,up:9}}
+  if(c<6.6)return{...o,p:"stand",up:0,P:"stand"};
+  if(c<7.2)return{...o,x:0,p:"hold",up:0,X:33,P:"hold",cx:-78};
+  if(c<9.8)return{...o,x:0,p:"whirl",up:5,X:12,P:"hanky",cx:-78,spin:c-7.2};
+  if(c<10.4)return{...o,x:-10,p:"cheer",up:0,X:42,P:"stand",cx:-78,down:"her"};
+  return o}
 function goal(){
   const s=span(),far=s*.335;
   if(mode==="yes"){const q=party();return[q.x*u,q.X*u,q.p,q.P,-1]}
@@ -163,7 +170,7 @@ function figure(f,lift){
     g.fillStyle=I;g.beginPath();[q(-3,27),q(3,27),q(12,-7),q(-12,-7)].forEach((z,i)=>g[i?"lineTo":"moveTo"](z[0]+jit(u),z[1]+jit(u)));g.closePath();g.fill();
     g.strokeStyle=I;g.lineWidth=2*u;g.lineJoin="round";g.stroke()}
   line([hip,neck],w);
-  const hands=[];for(const k of["a","b"]){const e=at(sh,p[k][0],15);const n=at(e,p[k][1],15);line([sh,e],w);line([e,n],w);hands.push(n)}
+  const hands=[];for(const k of["a","b"]){const R=15*(f.her||k==="a"?f.reach||1:1),e=at(sh,p[k][0],R),n=at(e,p[k][1],R);line([sh,e],w);line([e,n],w);hands.push(n)}
   // head, tilted with the body
   g.save();g.translate(...head);g.rotate(p.lean*Math.PI/180*d);g.scale(d,1);
   if(f.her){ // hair behind, blowing back when she runs
@@ -269,7 +276,14 @@ function drawMoon(hop){const sx=W/2+span()*.3,sy=H*.395,cx=W/2,cy=G-(111+hop)*u;
       for(let i=0;i<2;i++){const k=still?.4:(last/700+i/2)%1;line([[r*(1.12+k*.35),-r*(.5-i*.5)],[r*(1.3+k*.35),-r*(.6-i*.6)]],2.4*u,"#fff")}}}
   g.restore()}
 let landed=0,coneA=0,drop=0,mad=false,gul=0;
-function treat(hop){const b=drop/52,z=still?0:Math.sin(last/175)*b,y=G-7*u;g.save();g.translate(W/2,y);g.rotate(z*.2);g.translate(-W/2,-y);
+// she pivots around his raised hand; L is 0 standing beside him, 1 flat out in the air
+let spunAt=null,spun=false,coneX=0;
+function hanky(at,t,front){const a=t/2.6*Math.PI*8,z=Math.sin(a);if((z>=0)!==front)return;
+  const L0=Math.max(0,Math.min(1,t/.4,(2.6-t)/.35)),L=L0*L0*(3-2*L0),p=her.p,R=Math.PI/180,
+    hx=W/2+her.x-(Math.sin((180-p.lean)*R)*27+Math.sin(98*R)*30*her.reach)*u,hy=G-p.h*u+(Math.cos((180-p.lean)*R)*27+Math.cos(98*R)*30*her.reach)*u,
+    c=Math.cos(a),sx=(Math.abs(c)<.16?.16*(c<0?-1:1):c)*L+(1-L),k=1+.07*z*L;
+  g.save();g.translate(...at);g.scale(sx*k,k);g.rotate((1-L)*Math.PI/2+L*(.1+.1*Math.sin(t*5)));g.translate(-hx,-hy);figure(her,0);g.restore()}
+function treat(hop){const b=drop/52,z=still?0:Math.sin(last/175)*b,y=G-7*u;g.save();g.translate(W/2+coneX*u,y);g.rotate(z*.2);g.translate(-W/2,-y);
   if(coneA>.01)drawCone(coneA,hop-drop);if(mk>=.02)drawMoon(hop-drop);g.restore()}
 
 function frame(now){
@@ -296,10 +310,11 @@ function frame(now){
     if(name==="pump"&&!still){ // one finger to the sky, other hand on the waist, swap every few beats
       const swap=Math.sin(q/4)>0,up=[122+z*12,160-z*10],w=[62,-42];
       tg.a=swap?up:w;tg.b=(swap?w:up).map(v=>-v);tg.lean=Math.sin(q/2)*17;tg.l=[14+Math.max(0,z)*58,2-Math.max(0,z)*36];tg.m=[-14-Math.max(0,-z)*58,-2+Math.max(0,-z)*36]}
+    if(name==="whirl"&&!still){tg.a=[170+Math.cos(now/103)*5,180+Math.cos(now/103)*9];tg.l=[14+Math.max(0,z)*44,2-Math.max(0,z)*36];tg.m=[-14-Math.max(0,-z)*44,-2+Math.max(0,-z)*36]}
     if(name==="nagin"&&!still){tg.lean=Math.sin(now/190)*30;tg.h=29+Math.sin(now/95)*3;tg.l=[54+Math.sin(now/190)*12,-12];tg.m=[-54+Math.sin(now/190)*12,12]}
     if(name==="gamcha"&&!still){tg.a=[128+Math.sin(now/70)*10,166+Math.cos(now/70)*14];tg.b=[-112+z*30,-150-z*26];tg.lean=-z*15;
       tg.l=[10+Math.max(0,z)*86,6-Math.max(0,z)*20];tg.m=[-10-Math.max(0,-z)*70,-6-Math.max(0,-z)*60]}
-    const r=ease(["bhangra","pump","gamcha","nagin"].includes(name)?30:mode==="yes"?15:running||walk?22:name==="fall"?11:9);
+    const r=ease(["bhangra","pump","gamcha","nagin","whirl"].includes(name)?30:mode==="yes"?15:running||walk?22:name==="fall"?11:9);
     for(const k in tg)f.p[k]=k==="mouth"?tg[k]:Array.isArray(tg[k])?tg[k].map((q,i)=>f.p[k][i]+(q-f.p[k][i])*r):f.p[k]+(tg[k]-f.p[k])*r};
   move(him,gx,pa,1);move(her,hx,pb,hd);
   const settled=Math.abs(gx-him.x)<4*u;
@@ -316,9 +331,14 @@ function frame(now){
   stars.forEach(s=>mode==="yes"||star(s,now));
   if(mk<.02||mode==="no")drawMoon(0);
   skyline();
-  const wild=fun&&!still&&["pump","nagin","gamcha"].includes(fun.p);gul+=((wild?1:0)-gul)*ease(5);if(fun&&gul>.02)gulal(now);if(!fun)gul=0;
+  const wild=fun&&!still&&["pump","nagin","gamcha","whirl"].includes(fun.p);gul+=((wild?1:0)-gul)*ease(5);if(fun&&gul>.02)gulal(now);if(!fun)gul=0;
   mad=!!fun&&fun.mad;
-  const A=figure(him,leap(him)),B=figure(her,leap(her));
+  const spin=fun&&!still?fun.spin:undefined;coneX+=((fun?fun.cx:0)-coneX)*ease(9);
+  const t1=spin===undefined?0:Math.max(0,Math.min(1,spin/.35,(2.6-spin)/.3));him.reach=1+.85*t1;her.reach=1+.35*t1;
+  if(spin!==undefined){her.p=clone(P.hanky);her.dir=-1;spun=true}else if(spun){her.p=clone(P.stand);her.x=14*u;spun=false}
+  if(spin!==undefined&&spunAt)hanky(spunAt,spin,false);
+  const A=figure(him,leap(him)),B=spin===undefined?figure(her,leap(her)):null;spunAt=A.hands[0];
+  if(!B)hanky(spunAt,spin,true);
   if(!mode){
     const k=K(),two=()=>{phone(A.hands[0],1,false);phone(B.hands[0],-1,false)};
     if(k==="hinge")two();
